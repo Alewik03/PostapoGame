@@ -1,7 +1,6 @@
 [gd_scene format=4 uid="uid://clu5jsweh7273"]
 
 [ext_resource type="PackedScene" uid="uid://bwq0p4bniwele" path="res://scenes/player.tscn" id="1_en011"]
-[ext_resource type="Script" uid="uid://btlnb7hsfl2w3" path="res://Scripts/example_levelScript.gd" id="1_xest0"]
 [ext_resource type="PackedScene" uid="uid://4cle2x0rt1sr" path="res://scenes/UI.tscn" id="3_45a0w"]
 [ext_resource type="Texture2D" uid="uid://bsq6xs8f4lhh5" path="res://Sprites/Bloki/sand.png" id="4_notra"]
 [ext_resource type="PackedScene" uid="uid://bh0gfq5l462a" path="res://scenes/battery.tscn" id="4_o0jlf"]
@@ -33,7 +32,6 @@ sources/0 = SubResource("TileSetAtlasSource_notra")
 sources/1 = SubResource("TileSetAtlasSource_xest0")
 
 [node name="ExampleLevel" type="Node2D" unique_id=918738349]
-script = ExtResource("1_xest0")
 
 [node name="NavigationRegion2D" type="NavigationRegion2D" parent="." unique_id=2135284332]
 navigation_polygon = SubResource("NavigationPolygon_notra")

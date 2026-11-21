@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dfqdcsfgeqcqt"
-path="res://.godot/imported/Vent.png-4059ab5d0f5076c60689cf65af1fcccf.ctex"
+uid="uid://ckwwjjy5m1jl0"
+path="res://.godot/imported/VentClosed.png-3589e5f1aebd697cd7ab24663d1d7314.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Sprites/Dekoracje/Vent.png"
-dest_files=["res://.godot/imported/Vent.png-4059ab5d0f5076c60689cf65af1fcccf.ctex"]
+source_file="res://Sprites/Dekoracje/VentClosed.png"
+dest_files=["res://.godot/imported/VentClosed.png-3589e5f1aebd697cd7ab24663d1d7314.ctex"]
 
 [params]
 

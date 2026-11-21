@@ -19,6 +19,10 @@ run/main_scene="uid://cbg1ytg04115a"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://Sprites/Postacie/icon.svg"
 
+[autoload]
+
+VentManager="*uid://bxwhi031jkxeo"
+
 [display]
 
 window/size/viewport_width=640

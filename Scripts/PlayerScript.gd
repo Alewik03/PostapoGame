@@ -24,6 +24,11 @@ var current_locker: Node2D = null
 @onready var legs_sprite: AnimatedSprite2D = $Legs_AnimatedSprite2D
 @onready var flashlight_beam = $Torso_Node2D/FlashlightBeam
 
+var has_screwdriver: bool = true
+var is_in_vent: bool = false
+var vent_speed_cap: float = 45.0
+var trap_slow_timer: float = 0.0
+
 func _process(delta: float) -> void:
 	if not alive or is_hiding:
 		return
@@ -74,9 +79,29 @@ func _physics_process(delta: float) -> void:
 	# Ruch i animacja nóg
 	var direction = Input.get_vector("left", "right", "up", "down")
 	velocity = direction * speed
+
+	# Spowolnienie z pułapki (maź)
+	if trap_slow_timer > 0.0:
+		trap_slow_timer -= delta
+		velocity *= 0.5
+
+	# Twarde ograniczenie prędkości w szybie — ignoruje sprinta
+	if is_in_vent:
+		var current_len = velocity.length()
+		if current_len > vent_speed_cap:
+			velocity = velocity.normalized() * vent_speed_cap
+
 	move_and_slide()
 	
 	_update_legs(direction)
+
+func set_in_vent(in_vent: bool, max_speed: float) -> void:
+	is_in_vent = in_vent
+	if max_speed > 0.0:
+		vent_speed_cap = max_speed
+
+func apply_trap_slow(duration: float) -> void:
+	trap_slow_timer = max(trap_slow_timer, duration)
 
 func _update_legs(direction: Vector2) -> void:
 	if direction != Vector2.ZERO:
