@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://bmdx8qcq0x8et"]
+
+[ext_resource type="Script" uid="uid://ri35hhqr2160" path="res://Scripts/MainMenuScript.gd" id="1_yqorp"]
+
+[node name="Control" type="Control" unique_id=1288979566]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_yqorp")
+metadata/_edit_use_anchors_ = true
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=823694226]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.043137256, 0.047058824, 0.05490196, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1605905744]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -92.5
+offset_top = -57.25
+offset_right = 92.5
+offset_bottom = 57.25
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="VBoxContainer" unique_id=1010583735]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "ExampleTitle"
+
+[node name="StartButton" type="Button" parent="VBoxContainer" unique_id=2018256556]
+layout_mode = 2
+text = "Start"
+
+[node name="QuitButton" type="Button" parent="VBoxContainer" unique_id=377939523]
+layout_mode = 2
+text = "Wyjdź"
+
+[connection signal="pressed" from="VBoxContainer/StartButton" to="." method="_on_start_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/QuitButton" to="." method="_on_quit_button_pressed"]

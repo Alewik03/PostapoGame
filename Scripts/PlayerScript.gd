@@ -29,6 +29,8 @@ var is_in_vent: bool = false
 var vent_speed_cap: float = 45.0
 var trap_slow_timer: float = 0.0
 
+var has_objective: bool = false
+
 func _process(delta: float) -> void:
 	if not alive or is_hiding:
 		return
@@ -127,6 +129,11 @@ func _on_health_component_died() -> void:
 	alive = false
 	if has_node("AnimationPlayer"):
 		$AnimationPlayer.play("death")
+		var end_ui = get_tree().current_scene.get_node_or_null("EndGameUI_CanvasLayer")
+		if end_ui and end_ui.has_method("show_game_over"):
+			end_ui.show_game_over()
+		else:
+			print("UWAGA: Nie znaleziono węzła EndGameUI w głównej scenie!")
 
 func hide_in_locker(locker_node: Node2D, exit_pos: Vector2, locker_cam: Camera2D) -> void:
 	is_hiding = true
@@ -175,3 +182,7 @@ func unhide_from_locker() -> void:
 	current_locker = null
 	
 	print("Gracz wyszedł z szafki")
+
+
+func _on_objective_item_area_2d_body_entered(body: Node2D) -> void:
+	pass # Replace with function body.

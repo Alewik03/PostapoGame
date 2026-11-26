@@ -68,7 +68,7 @@ func _deal_damage_to_all():
 	for target in targets_in_range:
 		var health = target.get_node_or_null("HealthComponent")
 		if health:
-			health.TakeDamage(10)
+			health.TakeDamage(30)
 			print("Wróg zadał obrażenia! Wyłączam kolizję z graczem na 1.5s")
 			
 			# TYMCZASOWE WYŁĄCZENIE KOLIZJI Z GRACZEM
