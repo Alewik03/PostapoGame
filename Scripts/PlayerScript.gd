@@ -31,6 +31,18 @@ var trap_slow_timer: float = 0.0
 
 var has_objective: bool = false
 
+# Mechanika hałasu
+@export var walk_step_interval: float = 0.55
+@export var sprint_step_interval: float = 0.28
+@export var vent_step_interval: float = 0.45
+
+@export var walk_noise_radius: float = 80.0
+@export var sprint_noise_radius: float = 250.0
+@export var crouch_noise_radius: float = 0.0
+@export var vent_noise_radius: float = 110.0
+
+var _step_timer: float = 0.0
+
 func _process(delta: float) -> void:
 	if not alive or is_hiding:
 		return
@@ -53,6 +65,7 @@ func _physics_process(delta: float) -> void:
 	# Blokujemy cały ruch i fizykę na samym początku funkcji, gdy gracz jest w szafce
 	if is_hiding:
 		velocity = Vector2.ZERO
+		_step_timer = 0.0
 		return
 		
 	# Sprawdzanie trybu ruchu
@@ -96,6 +109,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	
 	_update_legs(direction)
+	_handle_footstep_noise(delta)
 
 func set_in_vent(in_vent: bool, max_speed: float) -> void:
 	is_in_vent = in_vent
@@ -120,6 +134,40 @@ func _update_legs(direction: Vector2) -> void:
 	else:
 		legs_sprite.play("idle")
 
+func _handle_footstep_noise(delta: float) -> void:
+	if is_hiding or velocity.length() < 10.0:
+		_step_timer = 0.0
+		return
+
+	var interval: float = walk_step_interval
+	var radius: float = walk_noise_radius
+
+	if is_in_vent:
+		interval = vent_step_interval
+		radius = vent_noise_radius
+	elif speed == sprint:
+		interval = sprint_step_interval
+		radius = sprint_noise_radius
+	elif speed == crouch:
+		radius = crouch_noise_radius
+
+	if radius <= 0.0:
+		_step_timer = 0.0
+		return
+
+	_step_timer -= delta
+	if _step_timer <= 0.0:
+		_step_timer = interval
+		emit_noise(global_position, radius)
+
+func emit_noise(source_pos: Vector2, radius: float) -> void:
+	if radius <= 0.0:
+		return
+
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if is_instance_valid(enemy) and enemy.has_method("hear_noise"):
+			enemy.hear_noise(source_pos, radius)
+
 func add_battery(amount: float) -> void:
 	battery_level = clamp(battery_level + amount, 0, 100)
 	battery_changed.emit(battery_level)
@@ -139,6 +187,7 @@ func hide_in_locker(locker_node: Node2D, exit_pos: Vector2, locker_cam: Camera2D
 	is_hiding = true
 	current_locker = locker_node
 	velocity = Vector2.ZERO
+	_step_timer = 0.0
 	
 	# Gasimy latarkę w szafce, żeby snop światła nie zdradzał pozycji
 	flashlight_beam.visible = false
@@ -182,7 +231,6 @@ func unhide_from_locker() -> void:
 	current_locker = null
 	
 	print("Gracz wyszedł z szafki")
-
 
 func _on_objective_item_area_2d_body_entered(body: Node2D) -> void:
 	pass # Replace with function body.

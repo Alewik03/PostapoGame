@@ -576,6 +576,7 @@ text = "Główne menu"
 [connection signal="body_exited" from="Vents_Node2D/VentZone1_Area2D" to="Vents_Node2D/VentZone1_Area2D" method="_on_body_exited"]
 [connection signal="body_entered" from="Vents_Node2D/VentZone2_Area2D" to="Vents_Node2D/VentZone2_Area2D" method="_on_body_entered"]
 [connection signal="body_exited" from="Vents_Node2D/VentZone2_Area2D" to="Vents_Node2D/VentZone2_Area2D" method="_on_body_exited"]
+[connection signal="body_entered" from="Vents_Node2D/Traps_Node2D/VentTrap1_Area2D" to="Vents_Node2D/Traps_Node2D/VentTrap1_Area2D" method="_on_body_entered"]
 [connection signal="body_entered" from="Vents_Node2D/Traps_Node2D/VentTrap2_Area2D2" to="Vents_Node2D/Traps_Node2D/VentTrap2_Area2D2" method="_on_body_entered"]
 [connection signal="body_entered" from="Itemy_Node2D/ObjectiveItem_Area2D" to="Itemy_Node2D/ObjectiveItem_Area2D" method="_on_body_entered"]
 [connection signal="body_entered" from="Itemy_Node2D/ExitZone_Area2D" to="Itemy_Node2D/ExitZone_Area2D" method="_on_body_entered"]

@@ -83,3 +83,9 @@ func _disable_collision_with_player_temporarily() -> void:
 	
 	# Przywracamy kolizję z graczem
 	set_collision_mask_value(player_collision_layer, true)
+	
+	
+func hear_noise(noise_pos: Vector2, radius: float) -> void:
+	var dist := global_position.distance_to(noise_pos)
+	if dist <= radius:
+		print("Potwór usłyszał hałas w punkcie ", noise_pos, " (dystans: ", int(dist), " / promień: ", int(radius), ")")
