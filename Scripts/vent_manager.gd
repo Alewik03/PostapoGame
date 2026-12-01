@@ -24,6 +24,13 @@ func activate_trap() -> void:
 	print("Potwór zastawił pułapkę z mazi dla strefy: ", last_vent_zone_id)
 	traps_updated.emit(true, last_vent_zone_id)
 
+func reset_trap() -> void:
+	# Pełne wyczyszczenie stanu (np. przy restarcie poziomu)
+	trap_active = false
+	vent_use_count = 0
+	last_vent_zone_id = ""
+	traps_updated.emit(false, "")
+
 func consume_trap() -> void:
 	# Wywoływane, gdy gracz wejdzie w maź i ją "zużyje"
 	trap_active = false

@@ -22,6 +22,7 @@ config/icon="res://Sprites/Postacie/icon.svg"
 [autoload]
 
 VentManager="*uid://bxwhi031jkxeo"
+NoiseManager="*res://Scripts/noise_manager.gd"
 
 [display]
 
@@ -34,6 +35,10 @@ window/stretch/mode="canvas_items"
 
 player=""
 enemies=""
+lockers=""
+patrol_points=""
+vent_zones=""
+vent_hatches=""
 
 [input]
 

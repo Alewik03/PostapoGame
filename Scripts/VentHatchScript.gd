@@ -4,12 +4,19 @@ extends StaticBody2D
 @export var open_sprite: Texture2D
 @export var closed_sprite: Texture2D
 
+## Dźwięk odkręcania / otwierania kratki (puste = cisza).
+@export var open_sound: AudioStream
+@export var open_sound_volume_db: float = 0.0
+## Jak daleko potwór usłyszy otwieranie kratki. 0 = bezgłośnie.
+@export var open_noise_radius: float = 220.0
+
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var blocker_collision: CollisionShape2D = $CollisionShape2D
 
 var player_in_range: Node2D = null
 
 func _ready() -> void:
+	add_to_group("vent_hatches")
 	_update_visual_and_collision()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -28,6 +35,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func open_hatch() -> void:
 	is_open = true
 	_update_visual_and_collision()
+	NoiseManager.play_sound_at(open_sound, global_position, open_sound_volume_db)
+	NoiseManager.make_noise(global_position, open_noise_radius)
 	print("Kratka wentylacyjna otwarta!")
 
 func _update_visual_and_collision() -> void:

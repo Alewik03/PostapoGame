@@ -26,12 +26,10 @@ func _open_screen() -> void:
 func _on_restart_button_pressed() -> void:
 	get_tree().paused = false
 	# Jeśli używasz Autoload VentManager, warto wyczyścić jego stan przy restarcie:
-	if Engine.has_singleton("VentManager") or get_node_or_null("res://Scripts/vent_manager.gd"):
-		VentManager.reset_trap()
+	VentManager.reset_trap()
 	get_tree().reload_current_scene()
 
 func _on_menu_button_pressed() -> void:
 	get_tree().paused = false
-	if get_node_or_null("res://Scripts/vent_manager.gd"):
-		VentManager.reset_trap()
+	VentManager.reset_trap()
 	get_tree().change_scene_to_file(main_menu_path)

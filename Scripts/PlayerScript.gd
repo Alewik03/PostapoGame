@@ -36,12 +36,33 @@ var has_objective: bool = false
 @export var sprint_step_interval: float = 0.28
 @export var vent_step_interval: float = 0.45
 
+@export var crouch_step_interval: float = 0.75
+
 @export var walk_noise_radius: float = 80.0
 @export var sprint_noise_radius: float = 250.0
 @export var crouch_noise_radius: float = 0.0
 @export var vent_noise_radius: float = 110.0
 
+# Dźwięki kroków — przeciągnij tu pliki .wav/.ogg w Inspektorze.
+# Puste pole = cisza (gra działa normalnie bez assetów).
+@export_group("Dźwięki kroków")
+@export var walk_step_sound: AudioStream
+@export var sprint_step_sound: AudioStream
+@export var crouch_step_sound: AudioStream
+@export var vent_step_sound: AudioStream
+@export var walk_step_volume_db: float = -8.0
+@export var sprint_step_volume_db: float = 0.0
+@export var crouch_step_volume_db: float = -20.0
+@export var vent_step_volume_db: float = -4.0
+@export_group("")
+
 var _step_timer: float = 0.0
+var _footstep_audio: AudioStreamPlayer2D
+
+func _ready() -> void:
+	_footstep_audio = AudioStreamPlayer2D.new()
+	_footstep_audio.name = "Footstep_AudioStreamPlayer2D"
+	add_child(_footstep_audio)
 
 func _process(delta: float) -> void:
 	if not alive or is_hiding:
@@ -141,32 +162,53 @@ func _handle_footstep_noise(delta: float) -> void:
 
 	var interval: float = walk_step_interval
 	var radius: float = walk_noise_radius
+	var sound: AudioStream = walk_step_sound
+	var volume: float = walk_step_volume_db
 
 	if is_in_vent:
 		interval = vent_step_interval
 		radius = vent_noise_radius
+		sound = vent_step_sound
+		volume = vent_step_volume_db
 	elif speed == sprint:
 		interval = sprint_step_interval
 		radius = sprint_noise_radius
+		sound = sprint_step_sound
+		volume = sprint_step_volume_db
 	elif speed == crouch:
+		interval = crouch_step_interval
 		radius = crouch_noise_radius
-
-	if radius <= 0.0:
-		_step_timer = 0.0
-		return
+		sound = crouch_step_sound
+		volume = crouch_step_volume_db
 
 	_step_timer -= delta
 	if _step_timer <= 0.0:
 		_step_timer = interval
+		_play_footstep(sound, volume)
+		# Kucanie z promieniem 0 = gracz słyszy swoje kroki, potwór nie.
 		emit_noise(global_position, radius)
 
-func emit_noise(source_pos: Vector2, radius: float) -> void:
-	if radius <= 0.0:
+func _play_footstep(sound: AudioStream, volume_db: float) -> void:
+	if sound == null or _footstep_audio == null:
 		return
+	_footstep_audio.stream = sound
+	_footstep_audio.volume_db = volume_db
+	_footstep_audio.pitch_scale = randf_range(0.9, 1.1)
+	_footstep_audio.play()
 
-	for enemy in get_tree().get_nodes_in_group("enemies"):
-		if is_instance_valid(enemy) and enemy.has_method("hear_noise"):
-			enemy.hear_noise(source_pos, radius)
+func emit_noise(source_pos: Vector2, radius: float) -> void:
+	NoiseManager.make_noise(source_pos, radius)
+
+# --- Pomocnicze funkcje dla AI potwora ---
+
+func is_crouching() -> bool:
+	return speed == crouch and not is_in_vent
+
+func is_sprinting() -> bool:
+	return speed == sprint and velocity.length() > 10.0
+
+func is_flashlight_on() -> bool:
+	return flashlight_beam.visible and flashlight_beam.enabled
 
 func add_battery(amount: float) -> void:
 	battery_level = clamp(battery_level + amount, 0, 100)
