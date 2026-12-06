@@ -5,7 +5,7 @@ extends StaticBody2D
 @export var closed_sprite: Texture2D
 
 ## Dźwięk odkręcania / otwierania kratki (puste = cisza).
-@export var open_sound: AudioStream
+@export var open_sound: AudioStream = preload("res://music/VentOpening.mp3")
 @export var open_sound_volume_db: float = 0.0
 ## Jak daleko potwór usłyszy otwieranie kratki. 0 = bezgłośnie.
 @export var open_noise_radius: float = 220.0

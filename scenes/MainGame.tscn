@@ -174,7 +174,7 @@ tile_map_data = PackedByteArray("AAACAAMAAQAAAAAAAAABAAMAAAAAAAAAAAA=")
 tile_set = SubResource("TileSet_0e2px")
 
 [node name="CanvasModulate" type="CanvasModulate" parent="." unique_id=277413942]
-color = Color(0.8734507, 0.85798717, 0.84069926, 1)
+color = Color(0.01265206, 0.010815384, 0.008735423, 1)
 
 [node name="Napisy_Control" type="Control" parent="." unique_id=79888]
 layout_mode = 3
@@ -513,6 +513,27 @@ shape = SubResource("RectangleShape2D_r0bag")
 
 [node name="PointLight2D" type="PointLight2D" parent="Oswietlenie_Node2D" unique_id=840374174]
 position = Vector2(162, -130)
+scale = Vector2(7.828125, 8.5625)
+energy = 0.3
+shadow_enabled = true
+texture = SubResource("GradientTexture2D_0lxor")
+
+[node name="PointLight2D3" type="PointLight2D" parent="Oswietlenie_Node2D" unique_id=1123280358]
+position = Vector2(505, -552.99994)
+scale = Vector2(7.828125, 8.5625)
+energy = 0.3
+shadow_enabled = true
+texture = SubResource("GradientTexture2D_0lxor")
+
+[node name="PointLight2D4" type="PointLight2D" parent="Oswietlenie_Node2D" unique_id=106319612]
+position = Vector2(1019, -546)
+scale = Vector2(7.828125, 8.5625)
+energy = 0.3
+shadow_enabled = true
+texture = SubResource("GradientTexture2D_0lxor")
+
+[node name="PointLight2D5" type="PointLight2D" parent="Oswietlenie_Node2D" unique_id=198588090]
+position = Vector2(958, 79)
 scale = Vector2(7.828125, 8.5625)
 energy = 0.3
 shadow_enabled = true

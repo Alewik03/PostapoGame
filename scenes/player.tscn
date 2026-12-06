@@ -189,6 +189,7 @@ shape = SubResource("CapsuleShape2D_qlg0r")
 [node name="SphericalPlayerView" type="PointLight2D" parent="." unique_id=2044532121]
 position = Vector2(-4.7683716e-07, 9.094947e-13)
 scale = Vector2(1.429, 1.449)
+energy = 0.5
 texture = SubResource("GradientTexture2D_dqkch")
 
 [node name="HealthComponent" parent="." unique_id=1515792640 instance=ExtResource("4_dqkch")]

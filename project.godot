@@ -23,6 +23,7 @@ config/icon="res://Sprites/Postacie/icon.svg"
 
 VentManager="*uid://bxwhi031jkxeo"
 NoiseManager="*res://Scripts/noise_manager.gd"
+MusicManager="*res://Scripts/music_manager.gd"
 
 [display]
 

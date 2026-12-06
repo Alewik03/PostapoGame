@@ -18,7 +18,7 @@ signal player_found_in_locker(locker: Node2D)
 
 @export_group("Prędkości")
 @export var patrol_speed: float = 60.0
-@export var chase_speed: float = 130.0   # gracz: chód 100, bieg 200, kucanie 50
+@export var chase_speed: float = 170.0   # gracz: chód 100, bieg 200, kucanie 50
 @export var search_speed: float = 80.0
 
 @export_group("Wzrok")
@@ -332,6 +332,7 @@ func _set_state(new_state: State) -> void:
 	state = new_state
 	_log("Stan: %s -> %s" % [State.keys()[old], State.keys()[new_state]])
 	state_changed.emit(new_state, old)
+	MusicManager.set_enemy_chasing(self, new_state == State.CHASE)
 
 # ---------------- PATROL ----------------
 

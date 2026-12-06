@@ -22,14 +22,17 @@ func show_victory() -> void:
 func _open_screen() -> void:
 	panel.visible = true
 	get_tree().paused = true
+	MusicManager.on_game_end()
 
 func _on_restart_button_pressed() -> void:
 	get_tree().paused = false
 	# Jeśli używasz Autoload VentManager, warto wyczyścić jego stan przy restarcie:
 	VentManager.reset_trap()
+	MusicManager.reset()
 	get_tree().reload_current_scene()
 
 func _on_menu_button_pressed() -> void:
 	get_tree().paused = false
 	VentManager.reset_trap()
+	MusicManager.reset()
 	get_tree().change_scene_to_file(main_menu_path)

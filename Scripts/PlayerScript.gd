@@ -56,13 +56,38 @@ var has_objective: bool = false
 @export var vent_step_volume_db: float = -4.0
 @export_group("")
 
+@export_group("Dźwięki latarki i wentylacji")
+@export var flashlight_on_sound: AudioStream = preload("res://music/FlashlightON.wav")
+@export var flashlight_off_sound: AudioStream = preload("res://music/FlashlightOFF.wav")
+@export var flashlight_volume_db: float = -6.0
+## Zapętlony dźwięk czołgania się — gra tylko, gdy gracz rusza się w szybie.
+@export var vent_crawl_loop: AudioStream = preload("res://music/VentCrawling.mp3")
+@export var vent_crawl_volume_db: float = -6.0
+@export_group("")
+
 var _step_timer: float = 0.0
 var _footstep_audio: AudioStreamPlayer2D
+var _flashlight_audio: AudioStreamPlayer2D
+var _vent_audio: AudioStreamPlayer2D
 
 func _ready() -> void:
 	_footstep_audio = AudioStreamPlayer2D.new()
 	_footstep_audio.name = "Footstep_AudioStreamPlayer2D"
 	add_child(_footstep_audio)
+
+	_flashlight_audio = AudioStreamPlayer2D.new()
+	_flashlight_audio.name = "Flashlight_AudioStreamPlayer2D"
+	add_child(_flashlight_audio)
+
+	_vent_audio = AudioStreamPlayer2D.new()
+	_vent_audio.name = "VentCrawl_AudioStreamPlayer2D"
+	_vent_audio.volume_db = vent_crawl_volume_db
+	if vent_crawl_loop:
+		var loop_stream: AudioStream = vent_crawl_loop.duplicate()
+		if "loop" in loop_stream:
+			loop_stream.loop = true
+		_vent_audio.stream = loop_stream
+	add_child(_vent_audio)
 
 func _process(delta: float) -> void:
 	if not alive or is_hiding:
@@ -78,15 +103,17 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("Flashlight"):
 		flashlight_beam.visible = !flashlight_beam.visible
+		_play_flashlight_click(flashlight_beam.visible)
 
 func _physics_process(delta: float) -> void:
 	if not alive:
 		return
-		
+
 	# Blokujemy cały ruch i fizykę na samym początku funkcji, gdy gracz jest w szafce
 	if is_hiding:
 		velocity = Vector2.ZERO
 		_step_timer = 0.0
+		_update_vent_audio()
 		return
 		
 	# Sprawdzanie trybu ruchu
@@ -111,6 +138,10 @@ func _physics_process(delta: float) -> void:
 	battery_level = clamp(battery_level, 0, 100)
 	if battery_level <= 0:
 		flashlight_beam.enabled = false
+		# Bateria padła — latarka gaśnie z kliknięciem.
+		if flashlight_beam.visible:
+			flashlight_beam.visible = false
+			_play_flashlight_click(false)
 
 	# Ruch i animacja nóg
 	var direction = Input.get_vector("left", "right", "up", "down")
@@ -131,6 +162,29 @@ func _physics_process(delta: float) -> void:
 	
 	_update_legs(direction)
 	_handle_footstep_noise(delta)
+	_update_vent_audio()
+
+func _play_flashlight_click(turned_on: bool) -> void:
+	var sound: AudioStream = flashlight_on_sound if turned_on else flashlight_off_sound
+	if sound == null or _flashlight_audio == null:
+		return
+	_flashlight_audio.stream = sound
+	_flashlight_audio.volume_db = flashlight_volume_db
+	_flashlight_audio.play()
+
+## Czołganie gra tylko w ruchu w szybie; po zatrzymaniu pauzuje i wznawia się
+## od tego samego miejsca.
+func _update_vent_audio() -> void:
+	if _vent_audio == null or _vent_audio.stream == null:
+		return
+	var crawling := alive and is_in_vent and not is_hiding and velocity.length() > 10.0
+	if crawling:
+		if _vent_audio.stream_paused:
+			_vent_audio.stream_paused = false
+		if not _vent_audio.playing:
+			_vent_audio.play()
+	elif _vent_audio.playing and not _vent_audio.stream_paused:
+		_vent_audio.stream_paused = true
 
 func set_in_vent(in_vent: bool, max_speed: float) -> void:
 	is_in_vent = in_vent
@@ -217,6 +271,8 @@ func add_battery(amount: float) -> void:
 
 func _on_health_component_died() -> void:
 	alive = false
+	if _vent_audio:
+		_vent_audio.stop()
 	if has_node("AnimationPlayer"):
 		$AnimationPlayer.play("death")
 		var end_ui = get_tree().current_scene.get_node_or_null("EndGameUI_CanvasLayer")
@@ -232,6 +288,8 @@ func hide_in_locker(locker_node: Node2D, exit_pos: Vector2, locker_cam: Camera2D
 	_step_timer = 0.0
 	
 	# Gasimy latarkę w szafce, żeby snop światła nie zdradzał pozycji
+	if flashlight_beam.visible:
+		_play_flashlight_click(false)
 	flashlight_beam.visible = false
 	flashlight_beam.enabled = false
 	
