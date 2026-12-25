@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://brv5auv7jqkgf" path="res://Sprites/Postacie/FlashlightBeam.png" id="3_qhqgy"]
 [ext_resource type="Texture2D" uid="uid://bn3ojaal8jye7" path="res://Sprites/Postacie/PostacGlownyBohater.png" id="3_qlg0r"]
 [ext_resource type="PackedScene" uid="uid://d08w06jpfqkj6" path="res://scenes/health_component.tscn" id="4_dqkch"]
+[ext_resource type="Script" path="res://Scripts/InventoryScript.gd" id="5_inv"]
+[ext_resource type="Script" path="res://Scripts/InteractionScript.gd" id="6_int"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tuyoq"]
 atlas = ExtResource("2_qlg0r")
@@ -157,6 +159,7 @@ _data = {
 }
 
 [node name="Player" type="CharacterBody2D" unique_id=1455583195 groups=["player"]]
+collision_mask = 3
 script = ExtResource("1_g2els")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=340989469]
@@ -193,6 +196,12 @@ energy = 0.5
 texture = SubResource("GradientTexture2D_dqkch")
 
 [node name="HealthComponent" parent="." unique_id=1515792640 instance=ExtResource("4_dqkch")]
+
+[node name="InventoryComponent" type="Node" parent="."]
+script = ExtResource("5_inv")
+
+[node name="InteractionComponent" type="Node" parent="."]
+script = ExtResource("6_int")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=736399224]
 libraries/ = SubResource("AnimationLibrary_qlg0r")

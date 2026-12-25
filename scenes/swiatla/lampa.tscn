@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/LightFlickerScript.gd" id="1"]
+
+[sub_resource type="Gradient" id="g"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.25, 0.55, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.72, 0.72, 0.72, 1, 0.27, 0.27, 0.27, 1, 0.06, 0.06, 0.06, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="t"]
+gradient = SubResource("g")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Lampa_PointLight2D" type="PointLight2D"]
+color = Color(0.86, 0.95, 0.84, 1)
+energy = 0.55
+shadow_enabled = true
+texture = SubResource("t")
+texture_scale = 2.6
+script = ExtResource("1")
+mode = 0

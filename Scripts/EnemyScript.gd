@@ -15,11 +15,18 @@ enum State { PATROL, CHASE, SEARCH }
 signal state_changed(new_state: State, old_state: State)
 ## Emitowany, gdy potwór znajdzie gracza w szafce.
 signal player_found_in_locker(locker: Node2D)
+## Emitowany, gdy potwór się budzi (otwarcie drzwi do Pracowni RTG).
+signal woke_up
+## Emitowany, gdy gracz zabrał lek i potwór rusza w jego stronę.
+signal alarmed
+
+## Potwora nie ma w grze, dopóki ktoś nie wywoła wake_up() (robią to drzwi do Pracowni RTG).
+@export var starts_asleep: bool = false
 
 @export_group("Prędkości")
-@export var patrol_speed: float = 60.0
-@export var chase_speed: float = 170.0   # gracz: chód 100, bieg 200, kucanie 50
-@export var search_speed: float = 80.0
+@export var patrol_speed: float = 40.0
+@export var chase_speed: float = 100.0   # gracz: chód 100, bieg 200, kucanie 50
+@export var search_speed: float = 60.0
 
 @export_group("Wzrok")
 ## Zasięg wzroku w pikselach.
@@ -86,9 +93,17 @@ signal player_found_in_locker(locker: Node2D)
 @export var saw_hide_window: float = 0.6
 
 @export_group("Atak")
-@export var attack_damage: int = 30
-## Warstwa kolizji gracza (1-32).
-@export var player_collision_layer: int = 1
+@export var attack_damage: int = 20
+## Tyle sekund po ciosie potwór stoi w miejscu — to chwila, w której gracz może uciec z kąta.
+@export var attack_recovery: float = 0.9
+## Tyle sekund po ciosie gracz i potwór przenikają przez siebie.
+@export var no_collision_time: float = 1.5
+
+@export_group("Zabranie leku")
+## Z taką prędkością idzie do miejsca, z którego gracz zabrał lek.
+@export var alarm_speed: float = 60.0
+## Jeśli ma do leku dalej niż tyle pikseli drogi, przenosi się na trasę w tej odległości.
+@export var alarm_distance: float = 900.0
 
 @export_group("Wentylacja")
 ## false = potwór nie wchodzi do szybów; zatrzymuje się przy kratce.
@@ -108,11 +123,11 @@ signal player_found_in_locker(locker: Node2D)
 
 @export_group("Debug")
 ## Rysuje stożek widzenia, stan i ostatnią znaną pozycję gracza.
-@export var debug_draw: bool = true
-@export var debug_print: bool = true
+@export var debug_draw: bool = false
+@export var debug_print: bool = false
 
 @onready var nav_agent: NavigationAgent2D = $NavigationAgent2D
-@onready var sprite: Sprite2D = get_node_or_null("Sprite2D")
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 var state: State = State.PATROL
 var player: CharacterBody2D = null
@@ -125,6 +140,11 @@ var time_since_seen: float = 999.0
 var time_since_info: float = 999.0        # wzrok LUB słuch
 var last_known_pos: Vector2 = Vector2.ZERO
 var last_known_vel: Vector2 = Vector2.ZERO
+
+# Atak i alarm
+var _recovery_timer: float = 0.0
+var _no_collision_timer: float = 0.0
+var _alarm: bool = false                  # idzie sprawdzić miejsce, z którego zniknął lek
 var _player_was_hiding: bool = false
 var _suspected_locker: Node2D = null
 
@@ -158,11 +178,24 @@ var _locker_considered: Dictionary = {}   # instance_id -> msec ostatniego rzutu
 var _audio: AudioStreamPlayer2D
 
 func _ready() -> void:
-	add_to_group("enemies")
 	player = get_tree().get_first_node_in_group("player")
 	_audio = AudioStreamPlayer2D.new()
 	add_child(_audio)
+	if starts_asleep:
+		# Niewidoczny i całkiem wyłączony: nie rusza się, nie słyszy, nie atakuje.
+		visible = false
+		process_mode = Node.PROCESS_MODE_DISABLED
+		return
 	_setup_navigation.call_deferred()
+
+## Potwór pojawia się tam, gdzie stoi na mapie, i zaczyna patrolować.
+func wake_up() -> void:
+	woke_up.emit()
+	if visible:
+		return
+	visible = true
+	process_mode = Node.PROCESS_MODE_INHERIT
+	_setup_navigation()
 
 func _setup_navigation() -> void:
 	# Czekamy, aż serwer nawigacji zsynchronizuje mapę (inaczej ścieżki są puste).
@@ -179,7 +212,7 @@ func _setup_navigation() -> void:
 # =====================================================================
 
 func _physics_process(delta: float) -> void:
-	if not _nav_ready:
+	if not _nav_ready: #czekamy az siatka nawigacji bedzie gotowa
 		return
 	if player == null or not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group("player")
@@ -189,21 +222,48 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
-	_track_player_hiding()
-	_update_perception(delta)
+	_track_player_hiding() #sprawdza, czy gracz właśnie wszedł do szafki
+	_update_perception(delta) #sprawdza, czy go widzi
+	_update_player_collision(delta)
 
-	match state:
-		State.PATROL:
-			_process_patrol(delta)
-		State.CHASE:
-			_process_chase(delta)
-		State.SEARCH:
-			_process_search(delta)
+	if _recovery_timer > 0.0:
+		# Tuż po ciosie stoi w miejscu i daje graczowi szansę uciec.
+		_recovery_timer -= delta
+		_stop()
+		_stuck_timer = 0.0
+		_stuck_check_pos = global_position
+	else:
+		match state:
+			State.PATROL:
+				_process_patrol(delta)
+			State.CHASE:
+				_process_chase(delta)
+			State.SEARCH:
+				_process_search(delta)
 
 	if rotate_sprite and sprite:
 		sprite.rotation = facing.angle() + deg_to_rad(sprite_angle_offset_deg)
 	if debug_draw:
 		queue_redraw()
+	_update_animation()
+
+func _update_animation() -> void:
+	if sprite.animation == "atak" and sprite.is_playing():
+		return  # atak ma się odegrać do końca
+	if state == State.CHASE:
+		# Pościg: opada na cztery łapy ("zryw") i pędzi galopem ("bieg").
+		# Gdy na chwilę staje, zastyga na czterech łapach (speed_scale = 0).
+		if sprite.animation == "chodzenie" or sprite.animation == "stanie":
+			sprite.play("zryw")
+		elif sprite.animation != "zryw" or not sprite.is_playing():
+			sprite.play("bieg")
+		sprite.speed_scale = velocity.length() / chase_speed
+	elif velocity.length() > 5.0:
+		sprite.play("chodzenie")
+		sprite.speed_scale = velocity.length() / patrol_speed
+	else:
+		sprite.play("stanie")
+		sprite.speed_scale = 1.0
 
 # =====================================================================
 #  PERCEPCJA — WZROK
@@ -249,7 +309,7 @@ func _effective_vision_range() -> float:
 		r *= flashlight_vision_multiplier
 	return r
 
-func _can_see_player() -> bool:
+func _can_see_player() -> bool: #zwraca true jesli gracz nie siedzi w szafce, nie jest w szybie, jest w zasiegu widzenia, nie zaslania go sciana
 	if player.is_hiding:
 		return false
 	var to_player := player.global_position - global_position
@@ -268,6 +328,8 @@ func _can_see_player() -> bool:
 ## true, jeśli między punktami nie ma przeszkody z vision_collision_mask.
 ## Trafienie bliżej niż `end_tolerance` od celu się nie liczy (np. sama szafka/kratka,
 ## która robi hałas).
+
+#wysyła niewidzialny promień między dwoma punktami i sprawdza, czy po drodze jest ściana. Używa go i wzrok, i słuch
 func _line_clear(from: Vector2, to: Vector2, exclude: Array[RID], end_tolerance: float = 0.0) -> bool:
 	var space := get_world_2d().direct_space_state
 	var query := PhysicsRayQueryParameters2D.create(from, to, vision_collision_mask, exclude)
@@ -436,6 +498,7 @@ func _process_chase(delta: float) -> void:
 
 func _enter_search() -> void:
 	_set_state(State.SEARCH)
+	_alarm = false
 	_cancel_locker_check()
 	_play(lost_sound)
 	_search_time_left = search_duration
@@ -450,7 +513,7 @@ func _enter_search() -> void:
 		_has_dest = false
 		_wait_timer = 0.3
 
-func _build_locker_queue() -> void:
+func _build_locker_queue() -> void: #wybiera szafki w promieniu szukania, sortuje je od najbliższej, a podejrzaną stawia na początku
 	_locker_queue.clear()
 	var candidates: Array = []
 	for locker in get_tree().get_nodes_in_group("lockers"):
@@ -473,6 +536,19 @@ func _closer_to_search_center(a: Node2D, b: Node2D) -> bool:
 
 func _process_search(delta: float) -> void:
 	_search_time_left -= delta
+
+	if _alarm:
+		if _has_dest:
+			_move(delta, alarm_speed)
+		elif global_position.distance_to(_search_center) > 60.0:
+			_go_to(_search_center)  # coś go zatrzymało po drodze — idzie dalej
+		if _search_time_left <= 0.0 or _arrived():
+			# Doszedł na miejsce. Teraz przeszukuje okolicę jak zwykle.
+			_alarm = false
+			_has_dest = false
+			_search_time_left = search_duration
+			_wait_timer = 0.5
+		return
 
 	if _locker_phase != LockerPhase.NONE:
 		_process_locker_check(delta, search_speed)
@@ -513,6 +589,39 @@ func _next_search_action() -> void:
 			_go_to(p)
 			return
 	_wait_timer = 0.5
+
+# =====================================================================
+#  ZABRANIE LEKU
+# =====================================================================
+
+## Wywoływane przez ObjectiveItemScript. Potwór rzuca wszystko i idzie w to miejsce.
+func go_to_objective(pos: Vector2) -> void:
+	if not _nav_ready:
+		return
+	_jump_closer(pos)
+	last_known_pos = pos
+	last_known_vel = Vector2.ZERO
+	_suspected_locker = null
+	_enter_search()
+	_search_time_left = 60.0  # zapas na dojście; po dojściu liczy się search_duration
+	_alarm = true
+	_has_dest = false
+	_go_to(pos)
+	alarmed.emit()
+
+## Gdy jest daleko, przenosi się na swoją trasę, alarm_distance pikseli drogi od celu.
+## Wciąż ma kawałek do przejścia, a gracz nie widzi, jak się pojawia.
+func _jump_closer(pos: Vector2) -> void:
+	var path := NavigationServer2D.map_get_path(nav_agent.get_navigation_map(), global_position, pos, true, nav_agent.navigation_layers)
+	var left := alarm_distance
+	for i in range(path.size() - 1, 0, -1):
+		var step := path[i].distance_to(path[i - 1])
+		if step >= left:
+			var spot := path[i].move_toward(path[i - 1], left)
+			if not _point_in_vent(spot):
+				global_position = spot
+			return
+		left -= step
 
 # =====================================================================
 #  SPRAWDZANIE SZAFKI
@@ -700,12 +809,9 @@ func _on_attack_zone_body_entered(body: Node2D) -> void:
 			_deal_damage_to_all()
 
 func _on_attack_zone_body_exited(body: Node2D) -> void:
-	if body in targets_in_range:
-		targets_in_range.erase(body)
-		if targets_in_range.is_empty():
-			var timer = get_node_or_null("AttackTimer")
-			if timer:
-				timer.stop()
+	# Timer sam się zatrzyma. Gdyby zatrzymać go tutaj, szybkie wyjście i wejście
+	# w zasięg dawałoby dwa ciosy naraz.
+	targets_in_range.erase(body)
 
 func _on_attack_timer_timeout() -> void:
 	_deal_damage_to_all()
@@ -714,16 +820,37 @@ func _on_attack_cooldown_timeout() -> void:
 	_deal_damage_to_all()
 
 func _deal_damage_to_all() -> void:
+	if targets_in_range.is_empty():
+		$AttackTimer.stop()
+		return
 	for target in targets_in_range:
 		var health = target.get_node_or_null("HealthComponent")
 		if health:
 			health.TakeDamage(attack_damage)
-			_disable_collision_with_player_temporarily()
+			sprite.speed_scale = 1.0
+			sprite.play("atak")
+			_recovery_timer = attack_recovery
+			_disable_player_collision(target)
 
-func _disable_collision_with_player_temporarily() -> void:
-	set_collision_mask_value(player_collision_layer, false)
-	await get_tree().create_timer(1.5).timeout
-	set_collision_mask_value(player_collision_layer, true)
+## Wyjątek trzeba dodać po OBU stronach: gracz też ma własną kolizję i to on
+## odbijał się od potwora, nawet gdy potwór go już "nie widział".
+func _disable_player_collision(target: PhysicsBody2D) -> void:
+	_no_collision_timer = no_collision_time
+	add_collision_exception_with(target)
+	target.add_collision_exception_with(self)
+
+## Kolizja wraca dopiero, gdy minie czas i gracz nie stoi już w potworze.
+func _update_player_collision(delta: float) -> void:
+	if _no_collision_timer <= 0.0:
+		return
+	_no_collision_timer -= delta
+	if _no_collision_timer > 0.0:
+		return
+	if global_position.distance_to(player.global_position) < 32.0:
+		_no_collision_timer = 0.1  # wciąż na siebie zachodzą, sprawdzi za chwilę
+		return
+	remove_collision_exception_with(player)
+	player.remove_collision_exception_with(self)
 
 # =====================================================================
 #  DŹWIĘK / DEBUG

@@ -8,6 +8,11 @@ signal died
 func _ready() -> void:
 	CurrentHealth = MaxHealth
 
+func Heal(amount):
+	if isDead == true:
+		return
+	CurrentHealth = min(CurrentHealth + amount, MaxHealth)
+
 func TakeDamage(damage):
 	if isDead == true: #Potrzebujemy tego,  zeby gracz/item nie umarł przez przypadek dwa razy,
 		return #jakby dostał dwa razy obrażenia poniżej 0 HP

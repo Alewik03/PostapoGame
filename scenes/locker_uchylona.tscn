@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://b4uspgskj8nnp" path="res://scenes/locker.tscn" id="1_szafka"]
+[ext_resource type="Texture2D" uid="uid://dk3ogbm05dos3" path="res://Sprites/Szpital/szafka_uchylona.png" id="2_wyglad"]
+
+[node name="Locker_StaticBody2D" instance=ExtResource("1_szafka")]
+
+[node name="Sprite2D" parent="." index="0"]
+texture = ExtResource("2_wyglad")

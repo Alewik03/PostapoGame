@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/DoorScript.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/Drzwi/drzwi_czerwone_zamek.png" id="2"]
+[ext_resource type="Texture2D" path="res://Sprites/Drzwi/drzwi_czerwone.png" id="3"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_drzwi"]
+size = Vector2(64, 14)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_drzwi"]
+polygon = PackedVector2Array(-32, -5, 32, -5, 32, 5, -32, 5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_zasieg"]
+size = Vector2(60, 56)
+
+[node name="Drzwi_StaticBody2D" type="StaticBody2D" groups=["navigation_polygon_source_geometry_group"]]
+script = ExtResource("1")
+
+[node name="Lewe_Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(-32, 0)
+texture = ExtResource("2")
+offset = Vector2(16, 0)
+
+[node name="Prawe_Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(32, 0)
+texture = ExtResource("3")
+offset = Vector2(-16, 0)
+flip_h = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_drzwi")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="."]
+occluder = SubResource("OccluderPolygon2D_drzwi")
+
+[node name="NavigationLink2D" type="NavigationLink2D" parent="."]
+enabled = false
+start_position = Vector2(0, -26)
+end_position = Vector2(0, 26)
+
+[node name="Interact_Area2D" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interact_Area2D"]
+shape = SubResource("RectangleShape2D_zasieg")
+
+[connection signal="body_entered" from="Interact_Area2D" to="." method="_on_interact_area_2d_body_entered"]
+[connection signal="body_exited" from="Interact_Area2D" to="." method="_on_interact_area_2d_body_exited"]

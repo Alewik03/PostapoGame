@@ -1,7 +1,19 @@
 [gd_scene format=3 uid="uid://dp6rch5hdg4o4"]
 
-[ext_resource type="Texture2D" uid="uid://40u6rcrcnl3w" path="res://Sprites/Postacie/enemy.png" id="1_7p1mj"]
+[ext_resource type="SpriteFrames" path="res://Sprites/Postacie/Potwor/potwor_animacje.tres" id="1_7p1mj"]
 [ext_resource type="Script" uid="uid://d1n4xuw6v6alm" path="res://Scripts/EnemyScript.gd" id="1_md0e3"]
+[ext_resource type="Script" path="res://Scripts/EnemyVoiceScript.gd" id="v0"]
+[ext_resource type="AudioStream" path="res://music/Potwor/potwor_charczenie_1.wav" id="v1"]
+[ext_resource type="AudioStream" path="res://music/Potwor/potwor_charczenie_2.wav" id="v2"]
+[ext_resource type="AudioStream" path="res://music/Potwor/potwor_charczenie_3.wav" id="v3"]
+[ext_resource type="AudioStream" path="res://music/Potwor/potwor_charczenie_4.wav" id="v4"]
+[ext_resource type="AudioStream" path="res://music/Potwor/potwor_poscig_1.wav" id="v5"]
+[ext_resource type="AudioStream" path="res://music/Potwor/potwor_poscig_2.wav" id="v6"]
+[ext_resource type="AudioStream" path="res://music/Potwor/potwor_poscig_3.wav" id="v7"]
+[ext_resource type="AudioStream" path="res://music/Potwor/potwor_poscig_4.wav" id="v8"]
+[ext_resource type="AudioStream" path="res://music/Potwor/potwor_daleki_1.wav" id="v9"]
+[ext_resource type="AudioStream" path="res://music/Potwor/potwor_daleki_2.wav" id="v10"]
+[ext_resource type="AudioStream" path="res://music/Potwor/potwor_daleki_3.wav" id="v11"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_md0e3"]
 radius = 4.031129
@@ -10,16 +22,20 @@ radius = 4.031129
 size = Vector2(58, 50)
 
 [node name="Enemy" type="CharacterBody2D" unique_id=261399173 groups=["enemies"]]
+collision_mask = 3
 script = ExtResource("1_md0e3")
+rotate_sprite = true
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=946443828]
-texture = ExtResource("1_7p1mj")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=946443828]
+sprite_frames = ExtResource("1_7p1mj")
+animation = &"stanie"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=202177831]
 position = Vector2(0, -0.5)
 shape = SubResource("CircleShape2D_md0e3")
 
 [node name="NavigationAgent2D" type="NavigationAgent2D" parent="." unique_id=170563098]
+path_desired_distance = 6.0
 
 [node name="AttackZone" type="Area2D" parent="." unique_id=607285303]
 
@@ -27,6 +43,12 @@ shape = SubResource("CircleShape2D_md0e3")
 shape = SubResource("RectangleShape2D_4ra3w")
 
 [node name="AttackTimer" type="Timer" parent="." unique_id=1007190829]
+
+[node name="Glos_AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="."]
+script = ExtResource("v0")
+growl_sounds = Array[AudioStream]([ExtResource("v1"), ExtResource("v2"), ExtResource("v3"), ExtResource("v4")])
+chase_sounds = Array[AudioStream]([ExtResource("v5"), ExtResource("v6"), ExtResource("v7"), ExtResource("v8")])
+distant_sounds = Array[AudioStream]([ExtResource("v9"), ExtResource("v10"), ExtResource("v11")])
 
 [connection signal="body_entered" from="AttackZone" to="." method="_on_attack_zone_body_entered"]
 [connection signal="body_exited" from="AttackZone" to="." method="_on_attack_zone_body_exited"]

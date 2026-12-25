@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/item.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/Przedmioty/bateria.png" id="2"]
+
+[node name="Bateria_Area2D" instance=ExtResource("1")]
+item_id = "bateria"
+item_name = "Bateria"
+type = 1
+amount = 50.0
+
+[node name="Sprite2D" parent="." index="0"]
+texture = ExtResource("2")

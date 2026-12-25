@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/item.tscn" id="1"]
+[ext_resource type="Script" path="res://Scripts/ObjectiveItemScript.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Sprites/Przedmioty/lek.png" id="3"]
+[ext_resource type="Texture2D" path="res://Sprites/Przedmioty/lek_ikona.png" id="4"]
+
+[sub_resource type="Gradient" id="Gradient_lek"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_lek"]
+gradient = SubResource("Gradient_lek")
+width = 160
+height = 160
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Animation" id="Animation_lek"]
+resource_name = "swiecenie"
+length = 1.6
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.8, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("PointLight2D:energy")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.6, 1.1]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_lek"]
+_data = {
+&"swiecenie": SubResource("Animation_lek")
+}
+
+[node name="Lek_Area2D" instance=ExtResource("1")]
+script = ExtResource("2")
+item_id = "lek"
+item_name = "Lek"
+icon = ExtResource("4")
+
+[node name="Sprite2D" parent="." index="0"]
+material = null
+texture = ExtResource("3")
+hframes = 4
+
+[node name="Poswiata_Sprite2D" parent="." index="2"]
+visible = false
+
+[node name="PointLight2D" type="PointLight2D" parent="." index="3"]
+color = Color(0.35, 0.95, 0.92, 1)
+energy = 0.6
+shadow_enabled = true
+texture = SubResource("GradientTexture2D_lek")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="4"]
+libraries/ = SubResource("AnimationLibrary_lek")
+autoplay = &"swiecenie"

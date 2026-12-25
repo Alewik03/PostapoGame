@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/drzwi/drzwi.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/Drzwi/drzwi_kod_zamek.png" id="2"]
+[ext_resource type="Texture2D" path="res://Sprites/Drzwi/drzwi_kod.png" id="3"]
+
+[node name="DrzwiKod_StaticBody2D" instance=ExtResource("1")]
+required_item = "kod"
+locked_text = "Zamknięte: potrzebny kod"
+open_text = "Wpisz kod"
+
+[node name="Lewe_Sprite2D" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="Prawe_Sprite2D" parent="." index="1"]
+texture = ExtResource("3")

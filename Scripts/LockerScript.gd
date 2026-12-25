@@ -13,7 +13,6 @@ extends StaticBody2D
 ## tylko, jeśli jest blisko (wtedy prawdopodobnie sprawdzi tę szafkę!). 0 = cisza.
 @export var door_noise_radius: float = 70.0
 
-var is_player_nearby: bool = false
 var player_node: Node2D = null
 
 ## Ile razy gracz użył tej szafki (do ewentualnej "kary" za częste chowanie się).
@@ -24,12 +23,20 @@ var last_checked_msec: int = -100000
 func _ready() -> void:
 	add_to_group("lockers")
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("interact") and player_node:
-		if not player_node.is_hiding and is_player_nearby:
-			enter_locker()
-		elif player_node.is_hiding and player_node.current_locker == self:
-			exit_locker()
+# --- Wywoływane przez InteractionComponent gracza ---
+
+func get_interaction_text(player: Node2D) -> String:
+	return "Wyjdź z szafki" if player.is_hiding else "Wejdź do szafki"
+
+func can_interact(_player: Node2D) -> bool:
+	return true
+
+func interact(player: Node2D) -> void:
+	player_node = player
+	if player.is_hiding:
+		exit_locker()
+	else:
+		enter_locker()
 
 func enter_locker() -> void:
 	times_used += 1
@@ -68,11 +75,9 @@ func seconds_since_checked() -> float:
 
 func _on_interaction_area_2d_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):
-		is_player_nearby = true
-		player_node = body
+		body.get_node("InteractionComponent").add(self)
 
 func _on_interaction_area_2d_body_exited(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		if not body.is_hiding:
-			is_player_nearby = false
-			player_node = null
+			body.get_node("InteractionComponent").remove(self)

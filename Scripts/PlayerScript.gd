@@ -3,15 +3,32 @@ extends CharacterBody2D
 signal battery_changed(new_value)
 
 # Zmienne szybkości
-var Initspeed = 100
+var Initspeed = 70
 var speed = Initspeed
-var sprint = 200
+var sprint = 140
 var crouch = 50
 var alive = true
 
 # Zmienne latarki
 var battery_level = 100
-var drain_speed = 10
+var drain_speed = 2
+
+# Stamina (0-100). Sprint ją zużywa, a po wyczerpaniu trzeba złapać oddech.
+@export_group("Stamina")
+## Ile staminy na sekundę zabiera sprint (20 = 5 sekund biegu).
+@export var stamina_drain: float = 15.0
+## Ile staminy na sekundę wraca w marszu...
+@export var stamina_regen: float = 12.0
+## ...a ile, gdy gracz stoi, kuca albo siedzi w szafce.
+@export var stamina_rest_regen: float = 20.0
+## Tyle sekund po sprincie stamina zaczyna wracać.
+@export var stamina_regen_delay: float = 1.0
+## Po zmęczeniu się do zera można znów biec dopiero od tylu procent.
+@export var stamina_to_sprint_again: float = 25.0
+@export_group("")
+var stamina: float = 100.0
+var is_exhausted: bool = false
+var _stamina_delay_timer: float = 0.0
 
 var is_hiding: bool = false
 var current_locker: Node2D = null
@@ -24,7 +41,6 @@ var current_locker: Node2D = null
 @onready var legs_sprite: AnimatedSprite2D = $Legs_AnimatedSprite2D
 @onready var flashlight_beam = $Torso_Node2D/FlashlightBeam
 
-var has_screwdriver: bool = true
 var is_in_vent: bool = false
 var vent_speed_cap: float = 45.0
 var trap_slow_timer: float = 0.0
@@ -114,12 +130,13 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		_step_timer = 0.0
 		_update_vent_audio()
+		_update_stamina(delta, false)
 		return
 		
 	# Sprawdzanie trybu ruchu
 	if Input.is_action_pressed("crouch"):
 		speed = crouch
-	elif Input.is_action_pressed("sprint"):
+	elif Input.is_action_pressed("sprint") and not is_exhausted and not is_in_vent:
 		speed = sprint
 	else:
 		speed = Initspeed
@@ -160,9 +177,25 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	
+	_update_stamina(delta, speed == sprint and direction != Vector2.ZERO)
 	_update_legs(direction)
 	_handle_footstep_noise(delta)
 	_update_vent_audio()
+
+func _update_stamina(delta: float, sprinting: bool) -> void:
+	if sprinting:
+		stamina -= stamina_drain * delta
+		_stamina_delay_timer = stamina_regen_delay
+		if stamina <= 0.0:
+			is_exhausted = true
+	elif _stamina_delay_timer > 0.0:
+		_stamina_delay_timer -= delta
+	else:
+		var resting := is_hiding or speed == crouch or velocity.length() < 10.0
+		stamina += (stamina_rest_regen if resting else stamina_regen) * delta
+		if stamina >= stamina_to_sprint_again:
+			is_exhausted = false
+	stamina = clampf(stamina, 0.0, 100.0)
 
 func _play_flashlight_click(turned_on: bool) -> void:
 	var sound: AudioStream = flashlight_on_sound if turned_on else flashlight_off_sound

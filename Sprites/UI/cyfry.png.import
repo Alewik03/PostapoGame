@@ -1,0 +1,25 @@
+[remap]
+
+importer="font_data_image"
+type="FontFile"
+uid="uid://w6wswxi4our4"
+path="res://.godot/imported/cyfry.png-58140230f458929860a92f71e777f68c.fontdata"
+
+[deps]
+
+source_file="res://Sprites/UI/cyfry.png"
+dest_files=["res://.godot/imported/cyfry.png-58140230f458929860a92f71e777f68c.fontdata"]
+
+[params]
+
+character_ranges=PackedStringArray("48-57", "37")
+kerning_pairs=PackedStringArray()
+columns=11
+rows=1
+image_margin=Rect2i(0, 0, 0, 0)
+character_margin=Rect2i(0, 0, 0, 0)
+ascent=0
+descent=0
+fallbacks=Array[Font]([])
+compress=true
+scaling_mode=1

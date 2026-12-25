@@ -13,24 +13,28 @@ extends StaticBody2D
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var blocker_collision: CollisionShape2D = $CollisionShape2D
 
-var player_in_range: Node2D = null
-
 func _ready() -> void:
 	add_to_group("vent_hatches")
 	_update_visual_and_collision()
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("interact") and player_in_range:
-		# Kluczowy warunek: gracz NIE może być w środku wentylacji (musi stać od strony pokoju)
-		if player_in_range.get("is_in_vent") == true:
-			print("Nie możesz otworzyć kratki będąc w szybie!")
-			return
-		
-		if not is_open:
-			if player_in_range.get("has_screwdriver") == true:
-				open_hatch()
-			else:
-				print("Potrzebujesz śrubokręta, aby otworzyć kratkę.")
+# --- Wywoływane przez InteractionComponent gracza ---
+
+func get_interaction_text(player: Node2D) -> String:
+	if is_open:
+		return ""
+	if player.is_in_vent:
+		return "Nie otworzysz od środka"
+	if not can_interact(player):
+		return "Potrzebny śrubokręt"
+	return "Otwórz wentylację"
+
+func can_interact(player: Node2D) -> bool:
+	# Kluczowy warunek: gracz NIE może być w środku wentylacji (musi stać od strony pokoju)
+	return not is_open and not player.is_in_vent \
+		and player.get_node("InventoryComponent").has_item("srubokret")
+
+func interact(_player: Node2D) -> void:
+	open_hatch()
 
 func open_hatch() -> void:
 	is_open = true
@@ -50,9 +54,9 @@ func _update_visual_and_collision() -> void:
 
 func _on_interact_area_2d_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):
-		player_in_range = body
+		body.get_node("InteractionComponent").add(self)
 
 
 func _on_interact_area_2d_body_exited(body: Node2D) -> void:
-	if body == player_in_range:
-		player_in_range = null
+	if body.is_in_group("player"):
+		body.get_node("InteractionComponent").remove(self)

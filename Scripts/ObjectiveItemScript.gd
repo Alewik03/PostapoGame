@@ -1,7 +1,12 @@
-extends Area2D
+extends "res://Scripts/ItemScript.gd"
+## Lek, czyli cel gry. Zwykły przedmiot, który dodatkowo odblokowuje wyjście.
 
-func _on_body_entered(body: Node2D) -> void:
-	if body.is_in_group("player"):
-		body.has_objective = true
-		print("Zebrano przedmiot celu! Idź do wyjścia.")
-		queue_free()
+# Lek można zabrać zawsze, nawet z pełnym ekwipunkiem — inaczej gracz mógłby utknąć.
+func can_interact(_player: Node2D) -> bool:
+	return true
+
+func interact(player: Node2D) -> void:
+	player.has_objective = true
+	# Potwór od razu rusza w to miejsce, cokolwiek teraz robi.
+	get_tree().call_group("enemies", "go_to_objective", global_position)
+	super(player)

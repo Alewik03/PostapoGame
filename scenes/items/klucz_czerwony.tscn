@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/item.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/Przedmioty/klucz_czerwony.png" id="2"]
+
+[node name="Klucz_czerwony_Area2D" instance=ExtResource("1")]
+item_id = "klucz_czerwony"
+item_name = "Czerwony klucz"
+
+[node name="Sprite2D" parent="." index="0"]
+texture = ExtResource("2")
