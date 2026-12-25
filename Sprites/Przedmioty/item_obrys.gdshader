@@ -6,6 +6,7 @@ uniform float obrys_min = 0.35;
 uniform float obrys_max = 1.0;
 
 varying float faza;
+varying float krycie;  // modulate.a, żeby przedmiot mógł płynnie znikać
 
 void vertex() {
 	// Powiększamy obrazek o 1 px z każdej strony, żeby obrys miał gdzie się zmieścić.
@@ -14,6 +15,7 @@ void vertex() {
 	UV = (UV - 0.5) * (rozmiar + 2.0) / rozmiar + 0.5;
 	// Każdy przedmiot pulsuje w swoim rytmie.
 	faza = dot(MODEL_MATRIX[3].xy, vec2(0.013, 0.021));
+	krycie = COLOR.a;
 }
 
 // 1, gdy w tym miejscu obrazka jest nieprzezroczysty piksel (poza obrazkiem zawsze 0).
@@ -39,5 +41,5 @@ void fragment() {
 		float gdzie = fract(TIME * 0.33 + faza) * 4.0;
 		c.rgb += vec3(0.45) * step(abs(pas - gdzie), 0.07);
 	}
-	COLOR = c;
+	COLOR = vec4(c.rgb, c.a * krycie);
 }

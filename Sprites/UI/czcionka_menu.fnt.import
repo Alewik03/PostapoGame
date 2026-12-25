@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://bvgcueetsuf32"
+path="res://.godot/imported/czcionka_menu.fnt-c2805f81aca9fdda59a23b9ba8003bb4.fontdata"
+
+[deps]
+
+source_file="res://Sprites/UI/czcionka_menu.fnt"
+dest_files=["res://.godot/imported/czcionka_menu.fnt-c2805f81aca9fdda59a23b9ba8003bb4.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

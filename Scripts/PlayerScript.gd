@@ -59,16 +59,18 @@ var has_objective: bool = false
 @export var crouch_noise_radius: float = 0.0
 @export var vent_noise_radius: float = 110.0
 
-# Dźwięki kroków — przeciągnij tu pliki .wav/.ogg w Inspektorze.
+# Dźwięki kroków. Każdy z tych plików .tres to zestaw kilku nagrań (AudioStreamRandomizer):
+# przy każdym kroku losuje inne niż poprzednio i lekko zmienia mu wysokość i głośność.
+# Można tu też przeciągnąć zwykły plik .wav/.ogg w Inspektorze.
 # Puste pole = cisza (gra działa normalnie bez assetów).
 @export_group("Dźwięki kroków")
-@export var walk_step_sound: AudioStream
-@export var sprint_step_sound: AudioStream
-@export var crouch_step_sound: AudioStream
+@export var walk_step_sound: AudioStream = preload("res://music/Kroki/kroki_chod.tres")
+@export var sprint_step_sound: AudioStream = preload("res://music/Kroki/kroki_sprint.tres")
+@export var crouch_step_sound: AudioStream = preload("res://music/Kroki/kroki_kucanie.tres")
 @export var vent_step_sound: AudioStream
 @export var walk_step_volume_db: float = -8.0
-@export var sprint_step_volume_db: float = 0.0
-@export var crouch_step_volume_db: float = -20.0
+@export var sprint_step_volume_db: float = -3.0
+@export var crouch_step_volume_db: float = -16.0
 @export var vent_step_volume_db: float = -4.0
 @export_group("")
 
@@ -82,6 +84,7 @@ var has_objective: bool = false
 @export_group("")
 
 var _step_timer: float = 0.0
+var _left_foot: bool = false
 var _footstep_audio: AudioStreamPlayer2D
 var _flashlight_audio: AudioStreamPlayer2D
 var _vent_audio: AudioStreamPlayer2D
@@ -89,6 +92,7 @@ var _vent_audio: AudioStreamPlayer2D
 func _ready() -> void:
 	_footstep_audio = AudioStreamPlayer2D.new()
 	_footstep_audio.name = "Footstep_AudioStreamPlayer2D"
+	_footstep_audio.max_polyphony = 4  # nowy krok nie ucina pogłosu poprzedniego
 	add_child(_footstep_audio)
 
 	_flashlight_audio = AudioStreamPlayer2D.new()
@@ -230,15 +234,7 @@ func apply_trap_slow(duration: float) -> void:
 func _update_legs(direction: Vector2) -> void:
 	if direction != Vector2.ZERO:
 		legs_sprite.rotation = direction.angle()
-		
-		if speed == sprint:
-			legs_sprite.speed_scale = 1.5
-		elif speed == crouch:
-			legs_sprite.speed_scale = 0.6
-		else:
-			legs_sprite.speed_scale = 1.0
-			
-		legs_sprite.play("walk")
+		legs_sprite.play("walk")  # tempo nóg ustawia _take_step(), żeby zgadzało się z tupnięciami
 	else:
 		legs_sprite.play("idle")
 
@@ -268,19 +264,30 @@ func _handle_footstep_noise(delta: float) -> void:
 		sound = crouch_step_sound
 		volume = crouch_step_volume_db
 
-	_step_timer -= delta
+	_step_timer = minf(_step_timer, interval * 1.05) - delta  # po starcie sprintu nie czeka na stary, wolny krok
 	if _step_timer <= 0.0:
-		_step_timer = interval
+		_step_timer = interval * randf_range(0.95, 1.05)  # nikt nie chodzi równo jak zegarek
+		_take_step(_step_timer)
 		_play_footstep(sound, volume)
 		# Kucanie z promieniem 0 = gracz słyszy swoje kroki, potwór nie.
 		emit_noise(global_position, radius)
 
+## Stawia drugą nogę dokładnie w chwili tupnięcia. Animacja "walk" ma 4 klatki:
+## 1 = jedna noga z przodu, 3 = druga, więc na krok przypadają dwie klatki.
+func _take_step(step_time: float) -> void:
+	_left_foot = not _left_foot
+	if legs_sprite.animation != &"walk":
+		return
+	legs_sprite.set_frame_and_progress(1 if _left_foot else 3, 0.0)
+	legs_sprite.speed_scale = 2.0 / (step_time * legs_sprite.sprite_frames.get_animation_speed("walk"))
+
 func _play_footstep(sound: AudioStream, volume_db: float) -> void:
 	if sound == null or _footstep_audio == null:
 		return
-	_footstep_audio.stream = sound
+	if _footstep_audio.stream != sound:  # ponowne ustawienie ucięłoby poprzedni krok
+		_footstep_audio.stream = sound
 	_footstep_audio.volume_db = volume_db
-	_footstep_audio.pitch_scale = randf_range(0.9, 1.1)
+	_footstep_audio.pitch_scale = randf_range(0.97, 1.03)
 	_footstep_audio.play()
 
 func emit_noise(source_pos: Vector2, radius: float) -> void:

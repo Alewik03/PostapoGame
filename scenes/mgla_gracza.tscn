@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/PlayerFogScript.gd" id="1"]
+[ext_resource type="Shader" path="res://Scripts/mgla_gracza.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://Sprites/Szpital/sciany.png" id="3"]
+[ext_resource type="Texture2D" path="res://Sprites/Szpital/wentylacja.png" id="4"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mgla"]
+shader = ExtResource("2")
+
+[sub_resource type="Gradient" id="Gradient_bialy"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_bialy"]
+gradient = SubResource("Gradient_bialy")
+
+[node name="MglaGracza_Node2D" type="Node2D"]
+script = ExtResource("1")
+always_visible_tiles = Array[Texture2D]([ExtResource("3"), ExtResource("4")])
+
+[node name="Mgla_Polygon2D" type="Polygon2D" parent="."]
+light_mask = 524288
+material = SubResource("ShaderMaterial_mgla")
+
+[node name="Wzrok_PointLight2D" type="PointLight2D" parent="."]
+range_item_cull_mask = 524288
+shadow_enabled = true
+shadow_item_cull_mask = 524289
+shadow_filter = 1
+shadow_filter_smooth = 2.0
+texture = SubResource("GradientTexture2D_bialy")
+texture_scale = 14.0

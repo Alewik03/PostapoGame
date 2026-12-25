@@ -15,7 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="PostapoGame"
-run/main_scene="uid://cbg1ytg04115a"
+run/main_scene="uid://bmdx8qcq0x8et"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://Sprites/Postacie/icon.svg"
 

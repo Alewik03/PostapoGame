@@ -15,6 +15,9 @@ enum ItemType { ZWYKLY, BATERIA, APTECZKA }
 ## Obrazek do ekwipunku. Puste = ten sam co na mapie.
 @export var icon: Texture2D
 
+func _ready() -> void:
+	add_to_group("items")  # mgła gracza ukrywa itemy, których nie widać
+
 # --- Wywoływane przez InteractionComponent gracza ---
 
 func get_interaction_text(player: Node2D) -> String:
