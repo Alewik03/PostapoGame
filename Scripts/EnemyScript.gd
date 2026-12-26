@@ -77,7 +77,7 @@ signal alarmed
 ## Szansa, że następny punkt patrolu wypadnie w okolicy gracza ("przeczucie").
 ## Potwór nadal NIE wie, gdzie jest gracz — po prostu kręci się w pobliżu,
 ## co utrzymuje napięcie. 0 = czysto losowy patrol.
-@export_range(0.0, 1.0) var patrol_player_bias: float = 0.2
+@export_range(0.0, 1.0) var patrol_player_bias: float = 0.4
 @export var patrol_bias_radius: float = 450.0
 
 @export_group("Szafki")

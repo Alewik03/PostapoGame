@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://bmdx8qcq0x8et"]
 
 [ext_resource type="Script" uid="uid://ri35hhqr2160" path="res://Scripts/MainMenuScript.gd" id="1_yqorp"]
-[ext_resource type="Texture2D" path="res://Sprites/UI/menu_korytarz.png" id="tlo"]
+[ext_resource type="FontFile" uid="uid://bvgcueetsuf32" path="res://Sprites/UI/czcionka_menu.fnt" id="font"]
 [ext_resource type="Script" path="res://Scripts/MenuLampScript.gd" id="lampa"]
-[ext_resource type="FontFile" path="res://Sprites/UI/czcionka_menu.fnt" id="font"]
+[ext_resource type="Texture2D" uid="uid://do3vw6r30c3rb" path="res://Sprites/UI/menu_korytarz.png" id="tlo"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tlo"]
 atlas = ExtResource("tlo")
@@ -31,7 +31,7 @@ grow_vertical = 2
 color = Color(0.043137256, 0.047058824, 0.05490196, 1)
 metadata/_edit_use_anchors_ = true
 
-[node name="Korytarz_TextureRect" type="TextureRect" parent="."]
+[node name="Korytarz_TextureRect" type="TextureRect" parent="." unique_id=361121964]
 texture_filter = 1
 layout_mode = 1
 anchors_preset = 15
@@ -44,6 +44,7 @@ texture = SubResource("AtlasTexture_tlo")
 expand_mode = 1
 stretch_mode = 6
 script = ExtResource("lampa")
+dark_time = Vector2(2.5, 4)
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1605905744]
 layout_mode = 1
@@ -58,15 +59,14 @@ grow_vertical = 0
 theme_override_constants/separation = 6
 
 [node name="Label" type="Label" parent="VBoxContainer" unique_id=1010583735]
-layout_mode = 2
 texture_filter = 1
+layout_mode = 2
 theme_override_colors/font_color = Color(0.84, 0.83, 0.7, 1)
 theme_override_colors/font_shadow_color = Color(0.32, 0.05, 0.04, 1)
 theme_override_constants/shadow_offset_x = 3
 theme_override_constants/shadow_offset_y = 3
 theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 48
-text = "ExampleTitle"
 
 [node name="StartButton" type="Button" parent="VBoxContainer" unique_id=2018256556]
 texture_filter = 1
@@ -74,15 +74,15 @@ layout_mode = 2
 size_flags_horizontal = 0
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.62, 0.64, 0.55, 1)
-theme_override_colors/font_hover_color = Color(1, 0.42, 0.28, 1)
 theme_override_colors/font_focus_color = Color(1, 0.42, 0.28, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.8, 0.55, 1)
+theme_override_colors/font_hover_color = Color(1, 0.42, 0.28, 1)
 theme_override_colors/font_hover_pressed_color = Color(1, 0.8, 0.55, 1)
 theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxEmpty_przycisk")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_przycisk")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_przycisk")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_przycisk")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_przycisk")
 text = "Start"
 
@@ -92,15 +92,15 @@ layout_mode = 2
 size_flags_horizontal = 0
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.62, 0.64, 0.55, 1)
-theme_override_colors/font_hover_color = Color(1, 0.42, 0.28, 1)
 theme_override_colors/font_focus_color = Color(1, 0.42, 0.28, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.8, 0.55, 1)
+theme_override_colors/font_hover_color = Color(1, 0.42, 0.28, 1)
 theme_override_colors/font_hover_pressed_color = Color(1, 0.8, 0.55, 1)
 theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxEmpty_przycisk")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_przycisk")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_przycisk")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_przycisk")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_przycisk")
 text = "Wyjdź"
 
